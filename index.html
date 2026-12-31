@@ -336,7 +336,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Resultado / Entregue em</th></tr>
                 </thead>
                 <tbody id="deliveredTableBody"></tbody>
               </table>
@@ -467,7 +467,7 @@
                   <div class="form-group"><label>Telefone / WhatsApp</label><input id="cfgPhone" required></div>
                   <div class="form-group full"><label>Endereço</label><input id="cfgAddress" required></div>
                   <div class="form-group"><label>Taxa Entrega Padrão (R$)</label><input type="number" step="0.50" id="cfgFee" required></div>
-                  <div class="form-group"><label>Chave Pix (Anna Ruth)</label><input id="cfgPix" placeholder="63280896355"></div>
+                  <div class="form-group"><label>Chave Pix</label><input id="cfgPix" placeholder="Informe a chave Pix ou Copia e Cola"></div>
                   <div class="form-group"><label>Senha de Exclusão de Pedidos</label><input type="password" id="cfgDeletePassword" placeholder="Padrão: 1234"></div>
                   <div class="form-group"><label>Abertura Automática (openTime)</label><input type="time" id="cfgOpenTime"></div>
                   <div class="form-group"><label>Fechamento Automático (closeTime)</label><input type="time" id="cfgCloseTime"></div>
@@ -712,8 +712,8 @@
       address: 'Cid. Operária - São Luís/MA',
       fee: 0,
       open: null,
-      pix: '63280896355',
-      pixKey: '63280896355',
+      pix: '',
+      pixKey: '',
       deletePassword: DEFAULT_DELETE_PASSWORD,
       logo: 'food.png',
       avatar: '',
@@ -762,6 +762,8 @@
       const pay = o.pay || o.paymentMethod || 'Pix';
       const tipo = o.fulfillmentMode === 'pickup' ? 'RETIRADA' : 'DELIVERY';
       const nowStr = new Date().toLocaleString('pt-BR');
+      const fee = o.deliveryFee ?? config.fee ?? 0;
+      const statusLabel = o.deliveryResult || o.status || '-';
       return [
         `*** ${String(config.name || 'RESTAURANTE SABOR CASEIRO').toUpperCase()} ***`,
         `Data: ${nowStr}`,
@@ -773,10 +775,11 @@
         `End: ${o.address || '-'}`,
         '------------------------------',
         'Itens:',
-        formatOrderItems(o),
+        formatOrderItemsText(o),
         '------------------------------',
+        `Entrega: ${fmt(fee)}`,
         `Pagamento: ${pay} (${o.paymentStatus || '-'})`,
-        `Status: ${o.status || '-'}`,
+        `Status: ${statusLabel}`,
         `TOTAL: ${fmt(o.total)}`,
         '------------------------------',
         `Rastreio: ${getTrackLink(o.id)}`
@@ -1248,9 +1251,12 @@
     window.changeOrderStatus = async (id, status) => {
       const patch = { status };
       if (status === 'Saiu para entrega') patch.outForDeliveryAt = serverTimestamp();
-      if (status === 'Entregue') patch.deliveredAt = serverTimestamp();
+      if (status === 'Entregue') {
+        patch.deliveredAt = serverTimestamp();
+        patch.deliveryResult = 'Sucesso';
+      }
       await updateDoc(doc(db, 'orders', id), patch);
-      showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues!' : `Status: ${status}`);
+      showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues (Sucesso)!' : `Status: ${status}`);
     };
 
     window.openDeleteOrderModal = orderId => {
@@ -1294,6 +1300,17 @@
     };
 
     function formatOrderItems(o) {
+      if (Array.isArray(o.orderItems) && o.orderItems.length) {
+        return o.orderItems.map(i => `${i.qty || 1}x ${i.name}${i.note ? ` <small style="color:#b91c1c;font-weight:700;">(Obs: ${i.note})</small>` : ''}`).join('<br>');
+      }
+      if (Array.isArray(o.items)) return o.items.map(i => `${i.qty || 1}x ${i.name}`).join(', ');
+      return o.items || '-';
+    }
+
+    function formatOrderItemsText(o) {
+      if (Array.isArray(o.orderItems) && o.orderItems.length) {
+        return o.orderItems.map(i => `${i.qty || 1}x ${i.name}${i.note ? `\n   Obs: ${i.note}` : ''}`).join('\n');
+      }
       if (Array.isArray(o.items)) return o.items.map(i => `${i.qty || 1}x ${i.name}`).join(', ');
       return o.items || '-';
     }
@@ -1330,13 +1347,13 @@
 
     function renderOrdersAndReports() {
       const deletedOrders = orders.filter(o => o.status === 'Excluído');
-      const deliveredOrders = orders.filter(o => o.status === 'Entregue');
+      const deliveredOrders = orders.filter(o => o.status === 'Entregue' || o.status === 'Sucesso');
       const filterVal = document.getElementById('orderStatusFilter')?.value || 'todos';
       const activeOrders = orders
-        .filter(o => o.status !== 'Entregue' && o.status !== 'Excluído')
+        .filter(o => o.status !== 'Entregue' && o.status !== 'Sucesso' && o.status !== 'Excluído')
         .filter(o => filterVal === 'todos' || normalizeSelectStatus(o.status) === filterVal);
 
-      document.getElementById('navOrderCount').textContent = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Excluído').length;
+      document.getElementById('navOrderCount').textContent = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Sucesso' && o.status !== 'Excluído').length;
       document.getElementById('navDeletedCount').textContent = deletedOrders.length;
 
       document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => {
@@ -1379,7 +1396,7 @@
 
       document.getElementById('deliveredTableBody').innerHTML = deliveredOrders.map(o => {
         const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
-        return `<tr><td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || o.customerName || ''}</small></td><td>${formatOrderItems(o)}</td><td><strong>${fmt(o.total)}</strong></td><td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td></tr>`;
+        return `<tr><td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || o.customerName || ''}</small></td><td>${formatOrderItems(o)}</td><td><strong>${fmt(o.total)}</strong></td><td><span class="pill pill-green">${o.deliveryResult || 'Sucesso'}</span><br><small style="color:var(--muted);">${dt ? dt.toLocaleString('pt-BR') : '-'}</small></td></tr>`;
       }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum pedido entregue ainda.</td></tr>';
 
       document.getElementById('deletedTableBody').innerHTML = deletedOrders.map(o => {
@@ -1425,7 +1442,7 @@
       window.renderDashboard(deliveredOrders);
     }
 
-    window.renderDashboard = function (deliveredList = orders.filter(o => o.status === 'Entregue')) {
+    window.renderDashboard = function (deliveredList = orders.filter(o => o.status === 'Entregue' || o.status === 'Sucesso')) {
       const period = document.getElementById('dashPeriod').value;
       const now = new Date();
       let labels = [], values = [];
@@ -1478,7 +1495,7 @@
       }
 
       const typedDeletePass = document.getElementById('cfgDeletePassword').value.trim();
-      const pixVal = document.getElementById('cfgPix').value.trim() || '63280896355';
+      const pixVal = document.getElementById('cfgPix').value.trim();
       const storeUrlVal = document.getElementById('cfgStoreUrl').value.trim();
       const printerWidth = document.getElementById('cfgPrinterWidth').value || '80';
       const printerMode = document.getElementById('cfgPrinterMode').value || 'system';
@@ -1548,7 +1565,7 @@
         document.getElementById('cfgPhone').value = config.phone || '';
         document.getElementById('cfgAddress').value = config.address || '';
         document.getElementById('cfgFee').value = config.fee ?? 0;
-        document.getElementById('cfgPix').value = config.pix || config.pixKey || '63280896355';
+        document.getElementById('cfgPix').value = config.pix ?? config.pixKey ?? '';
         document.getElementById('cfgDeletePassword').value = config.deletePassword || '';
         document.getElementById('cfgOpenTime').value = config.openTime || '';
         document.getElementById('cfgCloseTime').value = config.closeTime || '';
