@@ -102,33 +102,41 @@
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(20px); }
 
-    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .form-group label { font-size: 13.5px; font-weight: 600; color: var(--text); }
     .form-group.full { grid-column: 1 / -1; }
-    input, select, textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; background: #fff; }
+    input, select, textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; background: #fff; }
 
-    /* Dashboard de Configurações em Abas */
-    .cfg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    /* Configurações em 1 coluna com botões alinhados acima */
+    .cfg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
     .cfg-tab-btn {
+      width: 100%;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 10px 14px;
+      padding: 11px 12px;
       border-radius: 10px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
+      white-space: nowrap;
       transition: all 0.18s ease;
     }
     .cfg-tab-btn:hover { border-color: #9ca3af; }
     .cfg-tab-btn.active { background: var(--sidebar-bg); color: #facc15; border-color: var(--sidebar-bg); }
     .cfg-panel { display: none; }
     .cfg-panel.active { display: block; }
-    .cfg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .cfg-stack { display: flex; flex-direction: column; gap: 16px; }
     .cfg-sticky-bar {
       position: sticky;
       bottom: 12px;
@@ -143,6 +151,7 @@
       justify-content: space-between;
       gap: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      margin-top: 16px;
       margin-bottom: 24px;
       flex-wrap: wrap;
     }
@@ -155,7 +164,7 @@
 
     .nb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f9fafb; margin-top: 8px; }
     .avatar-picker-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .avatar-preview-lg { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--red); background: #fff; }
+    .avatar-preview-lg { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--red); background: #fff; flex-shrink: 0; }
 
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 200; place-items: center; padding: 16px; overflow-y: auto; }
     .modal-backdrop.open { display: grid; }
@@ -198,7 +207,7 @@
     }
 
     @media (max-width: 900px) {
-      .cfg-grid-2 { grid-template-columns: 1fr; }
+      .cfg-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 768px) {
@@ -213,6 +222,8 @@
       .hero-red h1 { font-size: 20px; }
       .kpi-value { font-size: 22px; }
       th, td { font-size: 14.5px; }
+      .cfg-sticky-bar { flex-direction: column; align-items: stretch; }
+      .cfg-sticky-bar .btn { width: 100%; }
     }
   </style>
 </head>
@@ -497,9 +508,9 @@
             </button>
           </div>
 
-          <!-- ABA 1: LOJA & MARCA -->
+          <!-- ABA 1: LOJA & MARCA (1 COLUNA) -->
           <div class="cfg-panel active" id="cfg-loja">
-            <div class="cfg-grid-2">
+            <div class="cfg-stack">
               <div class="card">
                 <div class="card-header"><strong>Foto de Perfil & Capa</strong></div>
                 <div class="avatar-picker-row">
