@@ -108,53 +108,14 @@
     .form-group.full { grid-column: 1 / -1; }
     input, select, textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; background: #fff; }
 
-    /* Configurações em 1 coluna com botões alinhados acima */
-    .cfg-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .cfg-tab-btn {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      white-space: nowrap;
-      transition: all 0.18s ease;
-    }
+    .cfg-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .cfg-tab-btn { width: 100%; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; transition: all 0.18s ease; }
     .cfg-tab-btn:hover { border-color: #9ca3af; }
     .cfg-tab-btn.active { background: var(--sidebar-bg); color: #facc15; border-color: var(--sidebar-bg); }
     .cfg-panel { display: none; }
     .cfg-panel.active { display: block; }
     .cfg-stack { display: flex; flex-direction: column; gap: 16px; }
-    .cfg-sticky-bar {
-      position: sticky;
-      bottom: 12px;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      margin-top: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
+    .cfg-sticky-bar { position: sticky; bottom: 12px; z-index: 20; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); margin-top: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 
     .banner-list { display: grid; gap: 10px; margin-top: 14px; }
     .banner-item-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #f9fafb; display: flex; gap: 12px; align-items: center; }
@@ -175,7 +136,6 @@
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 90; }
     .action-stack { display: flex; flex-direction: column; gap: 7px; min-width: 175px; }
 
-    /* Impressão Térmica (Wi-Fi / Bluetooth via sistema + 58mm/80mm) */
     #thermalPrintHost { display: none; }
 
     @media print {
@@ -333,32 +293,11 @@
           <div class="hero-red">
             <div>
               <h1>Cardápio e Bebidas</h1>
-              <p>Sincronizado com o Firestore para todos os clientes. Itens desativados ficam ocultos no cardápio digital.</p>
+              <p>Separado por categoria e sincronizado com o Firestore. Itens desativados ficam ocultos no cardápio digital.</p>
             </div>
             <button class="btn btn-light" onclick="openDishModal('prato')"><i class="fa-solid fa-plus"></i> Novo Item</button>
           </div>
-          <div class="card">
-            <div class="card-header"><strong>Pratos e Especialidades</strong></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
-                </thead>
-                <tbody id="menuTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header"><strong>Bebidas</strong></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
-                </thead>
-                <tbody id="drinksTableBody"></tbody>
-              </table>
-            </div>
-          </div>
+          <div id="catalogSectionsContainer"></div>
         </section>
 
         <section class="section" id="pedidos">
@@ -508,7 +447,6 @@
             </button>
           </div>
 
-          <!-- ABA 1: LOJA & MARCA (1 COLUNA) -->
           <div class="cfg-panel active" id="cfg-loja">
             <div class="cfg-stack">
               <div class="card">
@@ -542,7 +480,6 @@
             </div>
           </div>
 
-          <!-- ABA 2: IMPRESSORA -->
           <div class="cfg-panel" id="cfg-impressora">
             <div class="card">
               <div class="card-header"><strong>Impressora Térmica (Wi-Fi / Bluetooth)</strong></div>
@@ -570,7 +507,6 @@
             </div>
           </div>
 
-          <!-- ABA 3: BAIRROS -->
           <div class="cfg-panel" id="cfg-bairros">
             <div class="card">
               <div class="card-header">
@@ -594,7 +530,6 @@
             </div>
           </div>
 
-          <!-- ABA 4: CARROSSEL -->
           <div class="cfg-panel" id="cfg-carrossel">
             <div class="card">
               <div class="card-header">
@@ -655,6 +590,8 @@
             <option value="pizzas">Pizzas</option>
             <option value="pizzas_dobradas">Pizzas Dobradas</option>
             <option value="churrasco">Churrasco</option>
+            <option value="batata_frita">Batata Frita</option>
+            <option value="hot_dog">Hot Dog</option>
             <option value="bebida">Bebidas</option>
           </select>
         </div>
@@ -745,15 +682,18 @@
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const DEFAULT_DELETE_PASSWORD = '1234';
-    const CATEGORY_LABELS = {
-      prato: 'Cardápio',
-      hamburguer: 'Hambúrguer',
-      macarronada: 'Macarronada',
-      pizzas: 'Pizzas',
-      pizzas_dobradas: 'Pizzas Dobradas',
-      churrasco: 'Churrasco',
-      bebida: 'Bebidas'
-    };
+    const CATEGORY_LIST = [
+      { key: 'prato', label: 'Cardápio (Pratos)' },
+      { key: 'hamburguer', label: 'Hambúrguer' },
+      { key: 'macarronada', label: 'Macarronada' },
+      { key: 'pizzas', label: 'Pizzas' },
+      { key: 'pizzas_dobradas', label: 'Pizzas Dobradas' },
+      { key: 'churrasco', label: 'Churrasco' },
+      { key: 'batata_frita', label: 'Batata Frita' },
+      { key: 'hot_dog', label: 'Hot Dog' },
+      { key: 'bebida', label: 'Bebidas' }
+    ];
+    const CATEGORY_LABELS = Object.fromEntries(CATEGORY_LIST.map(c => [c.key, c.label]));
 
     let catalog = [];
     let orders = [];
@@ -847,16 +787,11 @@
       window.applyPrinterWidthClass();
       const host = document.getElementById('thermalPrintHost');
       host.textContent = text;
-      setTimeout(() => {
-        window.print();
-      }, 60);
+      setTimeout(() => { window.print(); }, 60);
     }
 
     function encodeEscPosText(text) {
-      const normalized = String(text || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^\x20-\x7E\n]/g, ' ');
+      const normalized = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E\n]/g, ' ');
       const encoder = new TextEncoder();
       const initCmd = new Uint8Array([0x1B, 0x40]);
       const textBytes = encoder.encode(normalized + '\n\n\n');
@@ -881,19 +816,13 @@
             '49535343-fe7d-4ae5-8fa9-9fafd205e455',
             'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
           ];
-          btDevice = await navigator.bluetooth.requestDevice({
-            acceptAllDevices: true,
-            optionalServices: serviceUuids
-          });
+          btDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: serviceUuids });
           const server = await btDevice.gatt.connect();
           const services = await server.getPrimaryServices();
           for (const srv of services) {
             const chars = await srv.getCharacteristics();
             const writable = chars.find(c => c.properties.writeWithoutResponse || c.properties.write);
-            if (writable) {
-              btCharacteristic = writable;
-              break;
-            }
+            if (writable) { btCharacteristic = writable; break; }
           }
           if (!btCharacteristic) throw new Error('Característica de escrita não encontrada.');
         }
@@ -902,11 +831,8 @@
         const chunkSize = 180;
         for (let i = 0; i < payload.length; i += chunkSize) {
           const slice = payload.slice(i, i + chunkSize);
-          if (btCharacteristic.properties.writeWithoutResponse) {
-            await btCharacteristic.writeValueWithoutResponse(slice);
-          } else {
-            await btCharacteristic.writeValue(slice);
-          }
+          if (btCharacteristic.properties.writeWithoutResponse) await btCharacteristic.writeValueWithoutResponse(slice);
+          else await btCharacteristic.writeValue(slice);
         }
         showToast('Enviado para impressora Bluetooth!');
       } catch (err) {
@@ -963,17 +889,13 @@
       playOrderChime();
       showToast(`Novo pedido ${order.orderCode || order.id} — ${fmt(order.total)}`);
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Novo pedido — Restaurante Sabor Caseiro', {
-          body: `${order.clientName || order.customerName || 'Cliente'} • ${fmt(order.total)}`
-        });
+        new Notification('Novo pedido — Restaurante Sabor Caseiro', { body: `${order.clientName || order.customerName || 'Cliente'} • ${fmt(order.total)}` });
       }
     }
 
     function syncSoundBtn() {
       const btn = document.getElementById('soundToggleBtn');
-      btn.innerHTML = soundMuted
-        ? '<i class="fa-solid fa-volume-xmark"></i> Mudo'
-        : '<i class="fa-solid fa-volume-high"></i> Som ligado';
+      btn.innerHTML = soundMuted ? '<i class="fa-solid fa-volume-xmark"></i> Mudo' : '<i class="fa-solid fa-volume-high"></i> Som ligado';
     }
 
     window.toggleSoundMute = () => {
@@ -1017,14 +939,8 @@
       const errEl = document.getElementById('loginErr');
       errEl.textContent = 'Entrando...';
       try {
-        await signInWithEmailAndPassword(
-          auth,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPassword').value
-        );
-        if ('Notification' in window && Notification.permission === 'default') {
-          Notification.requestPermission().catch(() => {});
-        }
+        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
       } catch (err) {
         const map = {
           'auth/invalid-credential': 'E-mail ou senha inválidos.',
@@ -1161,9 +1077,7 @@
       wrap.innerHTML = bannersDraft.map((b, idx) => `
         <div class="banner-item-card">
           <img class="banner-thumb" src="${b.img || 'food.png'}" alt="${b.title || `Slide ${idx + 1}`}">
-          <div class="banner-meta">
-            <strong>${b.title || `Slide ${idx + 1}`}</strong>
-          </div>
+          <div class="banner-meta"><strong>${b.title || `Slide ${idx + 1}`}</strong></div>
           <div class="banner-actions">
             <button type="button" class="btn btn-light btn-sm" onclick="moveBanner(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
             <button type="button" class="btn btn-light btn-sm" onclick="moveBanner(${idx}, 1)" ${idx === bannersDraft.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
@@ -1203,11 +1117,11 @@
 
     function renderCatalog() {
       const row = list => list.map(d => {
-        const catLabel = CATEGORY_LABELS[d.category] || 'Cardápio';
+        const catLabel = CATEGORY_LABELS[d.category] || 'Cardápio (Pratos)';
         return `
           <tr>
             <td><img class="dish-img" src="${d.img || d.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80'}"></td>
-            <td><strong>${d.name}</strong> <span class="pill pill-gray">${catLabel}</span> ${d.promo ? `<span class="pill pill-green">${d.promo}</span>` : ''}</td>
+            <td><strong>${d.name}</strong> ${d.promo ? `<span class="pill pill-green">${d.promo}</span>` : ''}</td>
             <td>${d.desc || d.description || ''}</td>
             <td><strong>${fmt(d.price)}</strong></td>
             <td>
@@ -1224,8 +1138,34 @@
         `;
       }).join('');
 
-      document.getElementById('menuTableBody').innerHTML = row(catalog.filter(i => i.category !== 'bebida'));
-      document.getElementById('drinksTableBody').innerHTML = row(catalog.filter(i => i.category === 'bebida'));
+      const container = document.getElementById('catalogSectionsContainer');
+      container.innerHTML = CATEGORY_LIST.map(cat => {
+        const items = catalog.filter(i => {
+          const itemCat = i.category && CATEGORY_LABELS[i.category] ? i.category : 'prato';
+          return itemCat === cat.key;
+        });
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${cat.label}</strong>
+                <span class="pill pill-gray">${items.length} ${items.length === 1 ? 'item' : 'itens'}</span>
+              </div>
+              <button class="btn btn-light btn-sm" onclick="openDishModal('${cat.key}')"><i class="fa-solid fa-plus"></i> Adicionar em ${cat.label}</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
+                </thead>
+                <tbody>
+                  ${items.length ? row(items) : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum item cadastrado em ${cat.label}.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     window.openDishModal = (cat = 'prato') => {
