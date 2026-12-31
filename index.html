@@ -769,9 +769,9 @@
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^\x20-\x7E\n]/g, ' ');
       const encoder = new TextEncoder();
-      const initCmd = new Uint8Array([0x1B, 0x40]);
+      const initCmd = new Uint8Array([0x1B, 0x40]); // ESC @
       const textBytes = encoder.encode(normalized + '\n\n\n');
-      const cutCmd = new Uint8Array([0x1D, 0x56, 0x42, 0x00]);
+      const cutCmd = new Uint8Array([0x1D, 0x56, 0x42, 0x00]); // GS V B 0 (corte parcial se suportado)
       const out = new Uint8Array(initCmd.length + textBytes.length + cutCmd.length);
       out.set(initCmd, 0);
       out.set(textBytes, initCmd.length);
