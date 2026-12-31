@@ -219,7 +219,7 @@
         <div class="brand-logo" onclick="document.getElementById('avatarFileInput').click()" title="Alterar foto de perfil">
           <img id="sidebarLogoImg" src="food.png" alt="Logo">
         </div>
-        <h2 id="sidebarName">Restaurante Sabor Caseiro</h2>
+        <h2 id="sidebarName">Hadassa Lanches</h2>
       </div>
       <nav class="nav">
         <a class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
@@ -707,7 +707,7 @@
     let btCharacteristic = null;
 
     let config = {
-      name: 'Restaurante Sabor Caseiro',
+      name: 'Hadassa Lanches',
       phone: '(98) 98574-2880',
       address: 'Cid. Operária - São Luís/MA',
       fee: 0,
@@ -765,7 +765,7 @@
       const fee = o.deliveryFee ?? config.fee ?? 0;
       const statusLabel = o.deliveryResult || o.status || '-';
       return [
-        `*** ${String(config.name || 'RESTAURANTE SABOR CASEIRO').toUpperCase()} ***`,
+        `*** ${String(config.name || 'HADASSA LANCHES').toUpperCase()} ***`,
         `Data: ${nowStr}`,
         `Pedido: ${o.orderCode || o.id}`,
         `Tipo: ${tipo}`,
@@ -892,7 +892,7 @@
       playOrderChime();
       showToast(`Novo pedido ${order.orderCode || order.id} — ${fmt(order.total)}`);
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Novo pedido — Restaurante Sabor Caseiro', { body: `${order.clientName || order.customerName || 'Cliente'} • ${fmt(order.total)}` });
+        new Notification('Novo pedido — Hadassa Lanches', { body: `${order.clientName || order.customerName || 'Cliente'} • ${fmt(order.total)}` });
       }
     }
 
