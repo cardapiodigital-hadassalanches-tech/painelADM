@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Administrativo - Restaurante Sabor Caseiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --sidebar-bg: #171717;
+      --sidebar-hover: #262626;
+      --red: #d91424;
+      --red-dark: #b30e1c;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; font-size: 15px; }
+
+    #loginScreen { position: fixed; inset: 0; background: #171717; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 500; }
+    .login-box { background: #fff; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 390px; text-align: center; }
+    .login-box h2 { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+    .login-box p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .login-box .form-group { text-align: left; margin-bottom: 12px; }
+    .login-err { color: var(--red); font-size: 13.5px; font-weight: 600; margin-top: 10px; min-height: 18px; }
+
+    #panelApp { display: none; width: 100%; }
+
+    .sidebar { width: 250px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease; }
+    .brand { padding: 18px 14px; text-align: center; border-bottom: 1px solid #2b2b2b; }
+    .brand-logo { width: 66px; height: 66px; border-radius: 50%; margin: 0 auto 8px; overflow: hidden; border: 2px solid #facc15; cursor: pointer; background: #000; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h2 { font-size: 16px; font-weight: 800; color: #facc15; }
+
+    .nav { padding: 10px; flex: 1; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 8px; color: #d1d5db; font-size: 14.5px; font-weight: 500; margin-bottom: 4px; cursor: pointer; text-decoration: none; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--red); color: #fff; font-weight: 600; }
+    .badge-count { margin-left: auto; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .nav-item.active .badge-count { background: #fff; color: var(--red); }
+
+    .main { flex: 1; margin-left: 250px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { min-height: 64px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; position: sticky; top: 0; z-index: 50; gap: 10px; flex-wrap: wrap; }
+    .topbar strong { font-size: 17px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-toggle { display: none; background: none; border: none; font-size: 22px; cursor: pointer; }
+
+    .content { padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .hero-red { background: linear-gradient(100deg, var(--red), var(--red-dark)); color: #fff; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .hero-red h1 { font-size: 22px; font-weight: 800; }
+    .hero-red p { font-size: 14px; opacity: 0.95; margin-top: 4px; }
+    .hero-red code { background: rgba(0,0,0,0.22); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+
+    .btn { border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: #1f2937; color: #fff; }
+    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 8px 11px; font-size: 13px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: var(--card); border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 14px; border: 1px solid var(--border); }
+    .kpi-icon { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; color: #fff; flex-shrink: 0; }
+    .kpi-label { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 2px; }
+
+    .card { background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 12px 11px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+    th { font-size: 12.5px; text-transform: uppercase; color: var(--muted); background: #f9fafb; }
+
+    .dish-img { width: 60px; height: 46px; object-fit: cover; border-radius: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-yellow { background: #fef9c3; color: #a16207; }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-gray { background: #f3f4f6; color: #374151; }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; transition: 0.25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: 0.25s; border-radius: 50%; }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .form-group.full { grid-column: 1 / -1; }
+    input, select, textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; background: #fff; }
+
+    .banner-list { display: grid; gap: 10px; margin-top: 14px; }
+    .banner-item-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #f9fafb; display: flex; gap: 12px; align-items: center; }
+    .banner-thumb { width: 104px; height: 60px; border-radius: 8px; object-fit: cover; background: #e5e7eb; flex-shrink: 0; }
+    .banner-meta { flex: 1; min-width: 140px; }
+    .banner-actions { display: flex; gap: 6px; align-items: center; }
+
+    .nb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f9fafb; margin-top: 8px; }
+    .avatar-picker-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .avatar-preview-lg { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--red); background: #fff; }
+
+    .config-save-bar { display: flex; justify-content: flex-end; padding-top: 4px; margin-bottom: 24px; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 200; place-items: center; padding: 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+
+    .receipt-paper { font-family: 'Courier New', monospace; font-size: 13.5px; line-height: 1.45; background: #fffdf5; border: 1px dashed #9ca3af; padding: 14px; border-radius: 8px; white-space: pre-wrap; color: #111; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; display: none; z-index: 300; max-width: 360px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 90; }
+    .action-stack { display: flex; flex-direction: column; gap: 7px; min-width: 175px; }
+
+    /* Impressão Térmica (Wi-Fi / Bluetooth via sistema + 58mm/80mm) */
+    #thermalPrintHost { display: none; }
+
+    @media print {
+      @page { margin: 0; }
+      html, body { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      body > *:not(#thermalPrintHost) { display: none !important; }
+      #thermalPrintHost {
+        display: block !important;
+        position: static !important;
+        width: 80mm !important;
+        max-width: 80mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 2mm !important;
+        font-family: 'Courier New', monospace !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        color: #000 !important;
+        background: #fff !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+      body.paper-58mm #thermalPrintHost {
+        width: 58mm !important;
+        max-width: 58mm !important;
+        padding: 2mm 1.5mm !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body { font-size: 16px; }
+      .sidebar { transform: translateX(-100%); width: 265px; }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-block; }
+      .form-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .hero-red h1 { font-size: 20px; }
+      .kpi-value { font-size: 22px; }
+      th, td { font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="thermalPrintHost" aria-hidden="true"></div>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>Restaurante Sabor Caseiro</h2>
+      <p>Login do Administrador</p>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>E-mail</label>
+          <input id="loginEmail" type="email" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-red" style="width:100%;justify-content:center;" type="submit">Entrar</button>
+        <div class="login-err" id="loginErr"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="panelApp">
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+    <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
+    <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" onclick="document.getElementById('avatarFileInput').click()" title="Alterar foto de perfil">
+          <img id="sidebarLogoImg" src="food.png" alt="Logo">
+        </div>
+        <h2 id="sidebarName">Restaurante Sabor Caseiro</h2>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a class="nav-item" data-target="cardapio"><i class="fa-solid fa-table-cells-large"></i> Cardápio</a>
+        <a class="nav-item" data-target="pedidos"><i class="fa-solid fa-receipt"></i> Pedidos <span class="badge-count" id="navOrderCount">0</span></a>
+        <a class="nav-item" data-target="entregues"><i class="fa-solid fa-circle-check"></i> Finalizados / Entregues</a>
+        <a class="nav-item" data-target="excluidos"><i class="fa-solid fa-trash-can"></i> Pedidos Excluídos <span class="badge-count" id="navDeletedCount">0</span></a>
+        <a class="nav-item" data-target="clientes"><i class="fa-solid fa-users"></i> Clientes</a>
+        <a class="nav-item" data-target="avaliacoes"><i class="fa-solid fa-star"></i> Avaliações</a>
+        <a class="nav-item" data-target="relatorios"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+        <a class="nav-item" data-target="configuracoes"><i class="fa-solid fa-gear"></i> Configurações</a>
+        <a class="nav-item" onclick="handleAdminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sair</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="menu-toggle" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i></button>
+          <strong id="topbarTitle">Dashboard</strong>
+        </div>
+        <div class="topbar-actions">
+          <button class="pill pill-red" id="storeScheduleBadge" onclick="toggleStoreOpenStatus()" title="Clique para alternar Aberto/Fechado">
+            <i class="fa-solid fa-circle-dot"></i> Fechado (11:00–13:30)
+          </button>
+          <button class="pill pill-gray" id="soundToggleBtn" onclick="toggleSoundMute()">
+            <i class="fa-solid fa-volume-high"></i> Som ligado
+          </button>
+          <span class="pill pill-green"><i class="fa-solid fa-cloud"></i> Firestore Online</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="section active" id="dashboard">
+          <div class="hero-red">
+            <div>
+              <h1>Dashboard do Dia (Tempo Real)</h1>
+              <p>Faturamento e pedidos calculados diretamente das entregas e vendas de hoje.</p>
+            </div>
+            <select id="dashPeriod" onchange="renderDashboard()">
+              <option value="diario">Diário</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensal">Mensal</option>
+            </select>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--red)"><i class="fa-solid fa-utensils"></i></div>
+              <div><div class="kpi-label">Pedidos Hoje</div><div class="kpi-value" id="kpiOrdersToday">0</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div><div class="kpi-label">Faturamento Hoje</div><div class="kpi-value" id="kpiRevenueToday">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-users"></i></div>
+              <div><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpiActiveClients">0</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--yellow)"><i class="fa-solid fa-star"></i></div>
+              <div><div class="kpi-label">Avaliação Média</div><div class="kpi-value" id="kpiAvgRating">0,0</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><strong id="dashChartTitle">Vendas Entregues — Diário</strong></div>
+            <canvas id="dashChart" height="115"></canvas>
+          </div>
+        </section>
+
+        <section class="section" id="cardapio">
+          <div class="hero-red">
+            <div>
+              <h1>Cardápio e Bebidas</h1>
+              <p>Sincronizado com o Firestore para todos os clientes. Itens desativados ficam ocultos no cardápio digital.</p>
+            </div>
+            <button class="btn btn-light" onclick="openDishModal('prato')"><i class="fa-solid fa-plus"></i> Novo Item</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><strong>Pratos e Especialidades</strong></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="menuTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><strong>Bebidas</strong></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="drinksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="pedidos">
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos em Andamento</h1>
+              <p>Use <strong>Confirmar Pix</strong> para liberar o pagamento e mover para <strong>Em preparo</strong>, ou imprima direto na térmica.</p>
+            </div>
+            <select id="orderStatusFilter" onchange="renderOrdersAndReports()">
+              <option value="todos">Todos os status</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Em preparo">Em preparo</option>
+              <option value="Saiu para entrega">Saiu para entrega</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="entregues">
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos Finalizados / Entregues</h1>
+              <p>Histórico de entregas concluídas que compõem os relatórios.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr>
+                </thead>
+                <tbody id="deliveredTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="excluidos">
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos Excluídos</h1>
+              <p>Registro de pedidos removidos do fluxo ativo com motivo, senha validada e data/hora.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Motivo</th><th>Excluído em</th></tr>
+                </thead>
+                <tbody id="deletedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="clientes">
+          <div class="hero-red">
+            <div>
+              <h1>Clientes Cadastrados e Ativos</h1>
+              <p>Apenas clientes com cadastro ativo no Firestore.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Nome</th><th>Telefone</th><th>Pedidos</th><th>Status</th></tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="avaliacoes">
+          <div class="hero-red">
+            <div>
+              <h1>Avaliações dos Clientes</h1>
+              <p>Feedback enviado após os pedidos.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Pedido</th><th>Cliente</th><th>Nota</th><th>Comentário</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="reviewsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="relatorios">
+          <div class="hero-red">
+            <div>
+              <h1>Relatórios (Diário, Semanal e Mensal)</h1>
+              <p>Calculados com base nos pedidos entregues.</p>
+            </div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-calendar-day"></i></div>
+              <div><div class="kpi-label">Diário (Entregues)</div><div class="kpi-value" id="repDaily">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-calendar-week"></i></div>
+              <div><div class="kpi-label">Semanal (Entregues)</div><div class="kpi-value" id="repWeekly">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--purple)"><i class="fa-solid fa-calendar"></i></div>
+              <div><div class="kpi-label">Mensal (Entregues)</div><div class="kpi-value" id="repMonthly">R$ 0,00</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="configuracoes">
+          <div class="hero-red">
+            <div>
+              <h1>Configurações</h1>
+              <p>Salvas em <code>config/store</code> no Firestore.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><strong>Foto de Perfil do Restaurante (Avatar)</strong></div>
+            <div class="avatar-picker-row">
+              <img id="cfgAvatarPreview" class="avatar-preview-lg" src="food.png" alt="Avatar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-blue" onclick="document.getElementById('avatarFileInput').click()"><i class="fa-solid fa-camera"></i> Trocar Foto de Perfil</button>
+                <button type="button" class="btn btn-light" onclick="document.getElementById('logoFileInput').click()"><i class="fa-solid fa-image"></i> Trocar Capa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><strong>Impressora Térmica (Wi-Fi / Bluetooth)</strong></div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Largura da Bobina</label>
+                <select id="cfgPrinterWidth" onchange="applyPrinterWidthClass()">
+                  <option value="80">80mm (Padrão balcão / cozinha)</option>
+                  <option value="58">58mm (Mini térmica portátil)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Modo de Conexão</label>
+                <select id="cfgPrinterMode">
+                  <option value="system">Wi-Fi / Bluetooth do aparelho (Recomendado)</option>
+                  <option value="bluetooth_escpos">Bluetooth Direto ESC/POS (Chrome)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <small style="color:var(--muted);">
+                  Para <strong>Wi-Fi ou Bluetooth</strong> configurados no celular/tablet/PC, o botão <strong>Imprimir</strong> já envia no tamanho da bobina escolhida. O modo <strong>Bluetooth Direto</strong> serve como atalho para mini-impressoras ESC/POS no Chrome.
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><strong>Dados da Loja</strong></div>
+            <div class="form-grid">
+              <div class="form-group"><label>Nome</label><input id="cfgName" required></div>
+              <div class="form-group"><label>Telefone / WhatsApp</label><input id="cfgPhone" required></div>
+              <div class="form-group full"><label>Endereço</label><input id="cfgAddress" required></div>
+              <div class="form-group"><label>Taxa Entrega Padrão (R$)</label><input type="number" step="0.50" id="cfgFee" required></div>
+              <div class="form-group"><label>Chave Pix (Anna Ruth)</label><input id="cfgPix" placeholder="63280896355"></div>
+              <div class="form-group"><label>Senha de Exclusão de Pedidos</label><input type="password" id="cfgDeletePassword" placeholder="Padrão: 1234"></div>
+              <div class="form-group"><label>Abertura Automática (openTime)</label><input type="time" id="cfgOpenTime"></div>
+              <div class="form-group"><label>Fechamento Automático (closeTime)</label><input type="time" id="cfgCloseTime"></div>
+              <div class="form-group full">
+                <label>URL do Cardápio Digital (para link de rastreio)</label>
+                <input id="cfgStoreUrl" placeholder="https://usuario.github.io/cardapiodigital/">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <strong>Bairros e Taxas de Entrega</strong>
+              <small style="color:var(--muted);">Cada bairro tem seu próprio valor no checkout</small>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome do Bairro</label>
+                <input id="nbName" placeholder="Ex: Cohab">
+              </div>
+              <div class="form-group">
+                <label>Taxa (R$)</label>
+                <input type="number" step="0.50" id="nbFee" placeholder="Ex: 7.00">
+              </div>
+              <div class="form-group full" style="flex-direction:row;justify-content:flex-end;">
+                <button type="button" class="btn btn-blue" onclick="addNeighborhood()"><i class="fa-solid fa-plus"></i> Adicionar Bairro</button>
+              </div>
+            </div>
+            <div id="neighborhoodsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <strong>Carrossel de Fotos / Promoções (Cliente)</strong>
+              <small style="color:var(--muted);">Desliza automaticamente no cardápio digital</small>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Título do Slide</label>
+                <input id="bannerTitle" placeholder="Ex: Combo do Dia">
+              </div>
+              <div class="form-group">
+                <label>Subtítulo / Descrição</label>
+                <input id="bannerSubtitle" placeholder="Ex: Prato + bebida com desconto">
+              </div>
+              <div class="form-group full">
+                <label>Imagem do Slide (Arquivo ou URL)</label>
+                <input type="file" id="bannerFile" accept="image/*" onchange="handleBannerImageFile(event)">
+                <input id="bannerImgUrl" placeholder="Ou cole uma URL https://..." oninput="handleBannerUrlInput()">
+                <img id="bannerPreview" src="" alt="Prévia do slide" style="display:none;width:160px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--border);">
+              </div>
+              <div class="form-group full" style="flex-direction:row;justify-content:flex-end;">
+                <button type="button" class="btn btn-blue" onclick="addBannerSlide()">
+                  <i class="fa-solid fa-plus"></i> Adicionar Slide à Lista
+                </button>
+              </div>
+            </div>
+            <div class="banner-list" id="bannersList"></div>
+          </div>
+
+          <div class="config-save-bar">
+            <button type="button" class="btn btn-red" onclick="saveAllConfigs()">
+              <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações no Firestore
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL PRATO/BEBIDA -->
+  <div class="modal-backdrop" id="dishModal">
+    <div class="modal">
+      <div class="card-header">
+        <strong id="modalTitle">Adicionar Item</strong>
+        <button class="btn btn-light btn-sm" onclick="closeDishModal()">X</button>
+      </div>
+      <form onsubmit="saveDish(event)" class="form-grid">
+        <input type="hidden" id="dishId">
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="dishCategory">
+            <option value="prato">Cardápio (Pratos)</option>
+            <option value="hamburguer">Hambúrguer</option>
+            <option value="macarronada">Macarronada</option>
+            <option value="pizzas">Pizzas</option>
+            <option value="pizzas_dobradas">Pizzas Dobradas</option>
+            <option value="churrasco">Churrasco</option>
+            <option value="bebida">Bebidas</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Promoção</label><input id="dishPromo" placeholder="-10%"></div>
+        <div class="form-group full"><label>Nome</label><input id="dishName" required></div>
+        <div class="form-group full"><label>Descrição</label><textarea id="dishDesc" rows="2" required></textarea></div>
+        <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.10" id="dishPrice" required></div>
+        <div class="form-group full">
+          <label>Foto do armazenamento interno</label>
+          <input type="file" id="dishImgFile" accept="image/*" onchange="handleDishImageFile(event)">
+          <input id="dishImgUrl" placeholder="Ou cole uma URL https://..." oninput="handleDishUrlInput()">
+          <img id="dishPreview" src="" alt="Prévia" style="display:none;width:96px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--border);">
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-light" onclick="closeDishModal()">Cancelar</button>
+          <button type="submit" class="btn btn-green">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EXCLUSÃO DE PEDIDO -->
+  <div class="modal-backdrop" id="deleteOrderModal">
+    <div class="modal">
+      <div class="card-header">
+        <strong>Excluir Pedido <span id="delOrderCodeLabel"></span></strong>
+        <button class="btn btn-light btn-sm" onclick="closeDeleteOrderModal()">X</button>
+      </div>
+      <form onsubmit="confirmDeleteOrder(event)" class="form-grid">
+        <input type="hidden" id="delOrderId">
+        <div class="form-group full">
+          <label>Motivo da exclusão</label>
+          <select id="delOrderReason" required onchange="toggleCustomDeleteReason()">
+            <option value="Desistência do pedido">Desistência do pedido</option>
+            <option value="Não confirmou pagamento">Não confirmou pagamento</option>
+            <option value="Erro System">Erro System</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group full" id="delCustomReasonWrap" style="display:none;">
+          <label>Detalhes do motivo</label>
+          <input id="delOrderCustomReason" placeholder="Descreva o motivo">
+        </div>
+        <div class="form-group full">
+          <label>Senha de exclusão</label>
+          <input id="delOrderPassword" type="password" required placeholder="Digite a senha de exclusão">
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn btn-light" onclick="closeDeleteOrderModal()">Cancelar</button>
+          <button type="submit" class="btn btn-red"><i class="fa-solid fa-trash"></i> Mover para Excluídos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RECIBO TÉRMICO -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="card-header">
+        <strong>Recibo Térmico</strong>
+        <button class="btn btn-light btn-sm" onclick="closeReceiptModal()">X</button>
+      </div>
+      <div class="receipt-paper" id="admReceiptArea" style="margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-blue" onclick="printCurrentReceipt()"><i class="fa-solid fa-print"></i> Imprimir (Wi-Fi / BT)</button>
+        <button class="btn btn-dark" onclick="printCurrentReceiptBluetoothEscPos()"><i class="fa-brands fa-bluetooth-b"></i> BT Direto</button>
+        <button class="btn btn-green" id="admReceiptWaBtn"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const DEFAULT_DELETE_PASSWORD = '1234';
+    const CATEGORY_LABELS = {
+      prato: 'Cardápio',
+      hamburguer: 'Hambúrguer',
+      macarronada: 'Macarronada',
+      pizzas: 'Pizzas',
+      pizzas_dobradas: 'Pizzas Dobradas',
+      churrasco: 'Churrasco',
+      bebida: 'Bebidas'
+    };
+
+    let catalog = [];
+    let orders = [];
+    let clients = [];
+    let reviews = [];
+    let bannersDraft = [];
+    let neighborhoodsDraft = [];
+    let bannerImageData = '';
+    let currentReceiptOrderId = '';
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    let config = {
+      name: 'Restaurante Sabor Caseiro',
+      phone: '(98) 98574-2880',
+      address: 'Cid. Operária - São Luís/MA',
+      fee: 0,
+      open: null,
+      pix: '63280896355',
+      pixKey: '63280896355',
+      deletePassword: DEFAULT_DELETE_PASSWORD,
+      logo: 'food.png',
+      avatar: '',
+      openTime: '11:00',
+      closeTime: '13:30',
+      storeUrl: '',
+      menuUrl: '',
+      banners: [],
+      neighborhoods: [],
+      printerWidth: '80',
+      printerMode: 'system'
+    };
+
+    let dashChart = null;
+    let dishImageData = '';
+    let unsubs = [];
+    let firstOrdersSnapshot = true;
+    let soundMuted = localStorage.getItem('adm_sound_muted') === '1';
+
+    const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+
+    const showToast = msg => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    };
+
+    const toDate = ts => ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+
+    window.applyPrinterWidthClass = () => {
+      const w = document.getElementById('cfgPrinterWidth')?.value || config.printerWidth || '80';
+      document.body.classList.toggle('paper-58mm', String(w) === '58');
+    };
+
+    function buildReceiptTextForOrder(o) {
+      const clientName = o.clientName || o.customerName || '-';
+      const pay = o.pay || o.paymentMethod || 'Pix';
+      const tipo = o.fulfillmentMode === 'pickup' ? 'RETIRADA' : 'DELIVERY';
+      const nowStr = new Date().toLocaleString('pt-BR');
+      return [
+        `*** ${String(config.name || 'RESTAURANTE SABOR CASEIRO').toUpperCase()} ***`,
+        `Data: ${nowStr}`,
+        `Pedido: ${o.orderCode || o.id}`,
+        `Tipo: ${tipo}`,
+        `Bairro: ${o.neighborhood || '-'}`,
+        `Cliente: ${clientName}`,
+        `Tel: ${o.phone || '-'}`,
+        `End: ${o.address || '-'}`,
+        '------------------------------',
+        'Itens:',
+        formatOrderItems(o),
+        '------------------------------',
+        `Pagamento: ${pay} (${o.paymentStatus || '-'})`,
+        `Status: ${o.status || '-'}`,
+        `TOTAL: ${fmt(o.total)}`,
+        '------------------------------',
+        `Rastreio: ${getTrackLink(o.id)}`
+      ].join('\n');
+    }
+
+    function triggerSystemThermalPrint(text) {
+      window.applyPrinterWidthClass();
+      const host = document.getElementById('thermalPrintHost');
+      host.textContent = text;
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    function encodeEscPosText(text) {
+      const normalized = String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E\n]/g, ' ');
+      const encoder = new TextEncoder();
+      const initCmd = new Uint8Array([0x1B, 0x40]);
+      const textBytes = encoder.encode(normalized + '\n\n\n');
+      const cutCmd = new Uint8Array([0x1D, 0x56, 0x42, 0x00]);
+      const out = new Uint8Array(initCmd.length + textBytes.length + cutCmd.length);
+      out.set(initCmd, 0);
+      out.set(textBytes, initCmd.length);
+      out.set(cutCmd, initCmd.length + textBytes.length);
+      return out;
+    }
+
+    async function sendBluetoothEscPos(text) {
+      if (!navigator.bluetooth) {
+        showToast('Bluetooth Direto indisponível neste navegador. Usando impressão do sistema.');
+        triggerSystemThermalPrint(text);
+        return;
+      }
+      try {
+        if (!btCharacteristic) {
+          const serviceUuids = [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+          ];
+          btDevice = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: serviceUuids
+          });
+          const server = await btDevice.gatt.connect();
+          const services = await server.getPrimaryServices();
+          for (const srv of services) {
+            const chars = await srv.getCharacteristics();
+            const writable = chars.find(c => c.properties.writeWithoutResponse || c.properties.write);
+            if (writable) {
+              btCharacteristic = writable;
+              break;
+            }
+          }
+          if (!btCharacteristic) throw new Error('Característica de escrita não encontrada.');
+        }
+
+        const payload = encodeEscPosText(text);
+        const chunkSize = 180;
+        for (let i = 0; i < payload.length; i += chunkSize) {
+          const slice = payload.slice(i, i + chunkSize);
+          if (btCharacteristic.properties.writeWithoutResponse) {
+            await btCharacteristic.writeValueWithoutResponse(slice);
+          } else {
+            await btCharacteristic.writeValue(slice);
+          }
+        }
+        showToast('Enviado para impressora Bluetooth!');
+      } catch (err) {
+        console.warn('BT ESC/POS fallback:', err);
+        btCharacteristic = null;
+        showToast('BT direto falhou; abrindo impressão do sistema.');
+        triggerSystemThermalPrint(text);
+      }
+    }
+
+    window.printOrderDirect = orderId => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const text = buildReceiptTextForOrder(o);
+      const mode = document.getElementById('cfgPrinterMode')?.value || config.printerMode || 'system';
+      if (mode === 'bluetooth_escpos') sendBluetoothEscPos(text);
+      else triggerSystemThermalPrint(text);
+    };
+
+    window.printCurrentReceipt = () => {
+      const o = orders.find(x => x.id === currentReceiptOrderId);
+      const text = o ? buildReceiptTextForOrder(o) : document.getElementById('admReceiptArea').textContent;
+      triggerSystemThermalPrint(text);
+    };
+
+    window.printCurrentReceiptBluetoothEscPos = () => {
+      const o = orders.find(x => x.id === currentReceiptOrderId);
+      const text = o ? buildReceiptTextForOrder(o) : document.getElementById('admReceiptArea').textContent;
+      sendBluetoothEscPos(text);
+    };
+
+    function playOrderChime() {
+      if (soundMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.38);
+        });
+      } catch {}
+    }
+
+    function notifyNewOrder(order) {
+      playOrderChime();
+      showToast(`Novo pedido ${order.orderCode || order.id} — ${fmt(order.total)}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Novo pedido — Restaurante Sabor Caseiro', {
+          body: `${order.clientName || order.customerName || 'Cliente'} • ${fmt(order.total)}`
+        });
+      }
+    }
+
+    function syncSoundBtn() {
+      const btn = document.getElementById('soundToggleBtn');
+      btn.innerHTML = soundMuted
+        ? '<i class="fa-solid fa-volume-xmark"></i> Mudo'
+        : '<i class="fa-solid fa-volume-high"></i> Som ligado';
+    }
+
+    window.toggleSoundMute = () => {
+      soundMuted = !soundMuted;
+      localStorage.setItem('adm_sound_muted', soundMuted ? '1' : '0');
+      syncSoundBtn();
+      if (!soundMuted) {
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+        playOrderChime();
+      }
+      showToast(soundMuted ? 'Alerta sonoro silenciado.' : 'Alerta sonoro ativado.');
+    };
+    syncSoundBtn();
+
+    function isWithinSchedule() {
+      if (!config.openTime || !config.closeTime) return true;
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const [oh, om] = config.openTime.split(':').map(Number);
+      const [ch, cm] = config.closeTime.split(':').map(Number);
+      return cur >= (oh * 60 + (om || 0)) && cur <= (ch * 60 + (cm || 0));
+    }
+
+    function updateScheduleBadge() {
+      const badge = document.getElementById('storeScheduleBadge');
+      const open = config.open !== undefined && config.open !== null ? Boolean(config.open) : isWithinSchedule();
+      const range = (config.openTime && config.closeTime) ? ` (${config.openTime}–${config.closeTime})` : '';
+      badge.className = 'pill ' + (open ? 'pill-green' : 'pill-red');
+      badge.innerHTML = `<i class="fa-solid fa-circle-dot"></i> ${open ? 'Aberto' : 'Fechado'}${range}`;
+    }
+
+    window.toggleStoreOpenStatus = async () => {
+      const currentOpen = config.open !== undefined && config.open !== null ? Boolean(config.open) : isWithinSchedule();
+      const next = !currentOpen;
+      await setDoc(doc(db, 'config', 'store'), { open: next }, { merge: true });
+      showToast(next ? 'Loja marcada como Aberta.' : 'Loja marcada como Fechada.');
+    };
+
+    window.handleAdminLogin = async e => {
+      e.preventDefault();
+      document.getElementById('loginErr').textContent = '';
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      } catch (err) {
+        document.getElementById('loginErr').textContent = err.code || err.message;
+      }
+    };
+
+    window.handleAdminLogout = () => signOut(auth);
+
+    document.querySelectorAll('.nav-item[data-target]').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(el.dataset.target).classList.add('active');
+        el.classList.add('active');
+        document.getElementById('topbarTitle').textContent = el.textContent.replace(/\d+/g, '').trim();
+        toggleSidebar(false);
+      });
+    });
+
+    window.toggleSidebar = open => {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('overlay').classList.toggle('open', open);
+    };
+
+    function setDishPreview(src) {
+      const prev = document.getElementById('dishPreview');
+      if (src) { prev.src = src; prev.style.display = 'block'; }
+      else { prev.src = ''; prev.style.display = 'none'; }
+    }
+
+    function setBannerPreview(src) {
+      const prev = document.getElementById('bannerPreview');
+      if (src) { prev.src = src; prev.style.display = 'block'; }
+      else { prev.src = ''; prev.style.display = 'none'; }
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 640, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleDishImageFile = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        dishImageData = await compressImageToDataUrl(file);
+        document.getElementById('dishImgUrl').value = '';
+        setDishPreview(dishImageData);
+        showToast('Foto carregada e comprimida!');
+      } catch { showToast('Não foi possível ler essa imagem.'); }
+    };
+
+    window.handleDishUrlInput = () => {
+      const url = document.getElementById('dishImgUrl').value.trim();
+      if (url) { dishImageData = ''; document.getElementById('dishImgFile').value = ''; setDishPreview(url); }
+      else if (!dishImageData) setDishPreview('');
+    };
+
+    window.handleBannerImageFile = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        bannerImageData = await compressImageToDataUrl(file, 960, 0.74);
+        document.getElementById('bannerImgUrl').value = '';
+        setBannerPreview(bannerImageData);
+        showToast('Imagem do slide carregada!');
+      } catch { showToast('Não foi possível ler essa imagem.'); }
+    };
+
+    window.handleBannerUrlInput = () => {
+      const url = document.getElementById('bannerImgUrl').value.trim();
+      if (url) { bannerImageData = ''; document.getElementById('bannerFile').value = ''; setBannerPreview(url); }
+      else if (!bannerImageData) setBannerPreview('');
+    };
+
+    function renderNeighborhoodsList() {
+      const wrap = document.getElementById('neighborhoodsList');
+      if (!neighborhoodsDraft.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin-top:8px;">Nenhum bairro cadastrado ainda.</p>';
+        return;
+      }
+      wrap.innerHTML = neighborhoodsDraft.map((n, idx) => `
+        <div class="nb-row">
+          <div><strong>${n.name}</strong> — <span style="color:var(--green);font-weight:700;">${fmt(n.fee)}</span></div>
+          <button type="button" class="btn btn-red btn-sm" onclick="removeNeighborhood(${idx})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+    }
+
+    window.addNeighborhood = () => {
+      const name = document.getElementById('nbName').value.trim();
+      const fee = parseFloat(document.getElementById('nbFee').value);
+      if (!name || Number.isNaN(fee) || fee < 0) return showToast('Informe o nome do bairro e uma taxa válida.');
+      neighborhoodsDraft.push({ name, fee });
+      document.getElementById('nbName').value = '';
+      document.getElementById('nbFee').value = '';
+      renderNeighborhoodsList();
+      showToast('Bairro adicionado! Clique em "Salvar Configurações no Firestore".');
+    };
+
+    window.removeNeighborhood = idx => {
+      neighborhoodsDraft.splice(idx, 1);
+      renderNeighborhoodsList();
+    };
+
+    function renderBannersList() {
+      const wrap = document.getElementById('bannersList');
+      if (!bannersDraft.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px;">Nenhum slide cadastrado ainda.</p>';
+        return;
+      }
+      wrap.innerHTML = bannersDraft.map((b, idx) => `
+        <div class="banner-item-card">
+          <img class="banner-thumb" src="${b.img || 'food.png'}" alt="${b.title || `Slide ${idx + 1}`}">
+          <div class="banner-meta">
+            <strong>${b.title || `Slide ${idx + 1}`}</strong>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-light btn-sm" onclick="moveBanner(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" class="btn btn-light btn-sm" onclick="moveBanner(${idx}, 1)" ${idx === bannersDraft.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" class="btn btn-red btn-sm" onclick="removeBanner(${idx})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.addBannerSlide = () => {
+      const title = document.getElementById('bannerTitle').value.trim();
+      const subtitle = document.getElementById('bannerSubtitle').value.trim();
+      const img = bannerImageData || document.getElementById('bannerImgUrl').value.trim();
+      if (!img) return showToast('Escolha uma imagem ou informe uma URL para o slide.');
+      bannersDraft.push({ title, subtitle, img });
+      document.getElementById('bannerTitle').value = '';
+      document.getElementById('bannerSubtitle').value = '';
+      document.getElementById('bannerFile').value = '';
+      document.getElementById('bannerImgUrl').value = '';
+      bannerImageData = '';
+      setBannerPreview('');
+      renderBannersList();
+      showToast('Slide adicionado! Clique em "Salvar Configurações no Firestore".');
+    };
+
+    window.moveBanner = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= bannersDraft.length) return;
+      [bannersDraft[idx], bannersDraft[target]] = [bannersDraft[target], bannersDraft[idx]];
+      renderBannersList();
+    };
+
+    window.removeBanner = idx => {
+      bannersDraft.splice(idx, 1);
+      renderBannersList();
+    };
+
+    function renderCatalog() {
+      const row = list => list.map(d => {
+        const catLabel = CATEGORY_LABELS[d.category] || 'Cardápio';
+        return `
+          <tr>
+            <td><img class="dish-img" src="${d.img || d.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80'}"></td>
+            <td><strong>${d.name}</strong> <span class="pill pill-gray">${catLabel}</span> ${d.promo ? `<span class="pill pill-green">${d.promo}</span>` : ''}</td>
+            <td>${d.desc || d.description || ''}</td>
+            <td><strong>${fmt(d.price)}</strong></td>
+            <td>
+              <label class="switch">
+                <input type="checkbox" ${d.active !== false && d.available !== false ? 'checked' : ''} onchange="window.toggleDish('${d.id}', this.checked)">
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td>
+              <button class="btn btn-blue btn-sm" onclick="window.editDish('${d.id}')"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-red btn-sm" onclick="window.deleteDish('${d.id}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('menuTableBody').innerHTML = row(catalog.filter(i => i.category !== 'bebida'));
+      document.getElementById('drinksTableBody').innerHTML = row(catalog.filter(i => i.category === 'bebida'));
+    }
+
+    window.openDishModal = (cat = 'prato') => {
+      dishImageData = '';
+      document.getElementById('modalTitle').textContent = 'Adicionar Item';
+      document.getElementById('dishId').value = '';
+      document.getElementById('dishCategory').value = cat;
+      document.getElementById('dishPromo').value = '';
+      document.getElementById('dishName').value = '';
+      document.getElementById('dishDesc').value = '';
+      document.getElementById('dishPrice').value = '';
+      document.getElementById('dishImgFile').value = '';
+      document.getElementById('dishImgUrl').value = '';
+      setDishPreview('');
+      document.getElementById('dishModal').classList.add('open');
+    };
+
+    window.closeDishModal = () => document.getElementById('dishModal').classList.remove('open');
+
+    window.editDish = id => {
+      const d = catalog.find(i => i.id === id);
+      if (!d) return;
+      document.getElementById('modalTitle').textContent = 'Editar Item';
+      document.getElementById('dishId').value = d.id;
+      document.getElementById('dishCategory').value = d.category || 'prato';
+      document.getElementById('dishPromo').value = d.promo || '';
+      document.getElementById('dishName').value = d.name;
+      document.getElementById('dishDesc').value = d.desc || d.description || '';
+      document.getElementById('dishPrice').value = d.price;
+      document.getElementById('dishImgFile').value = '';
+      const imgSrc = d.img || d.image || '';
+      if (imgSrc.startsWith('data:')) { dishImageData = imgSrc; document.getElementById('dishImgUrl').value = ''; }
+      else { dishImageData = ''; document.getElementById('dishImgUrl').value = imgSrc; }
+      setDishPreview(imgSrc);
+      document.getElementById('dishModal').classList.add('open');
+    };
+
+    window.saveDish = async e => {
+      e.preventDefault();
+      const id = document.getElementById('dishId').value;
+      const urlInput = document.getElementById('dishImgUrl').value.trim();
+      const finalImg = dishImageData || urlInput || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+      const existing = id ? catalog.find(i => i.id === id) : null;
+      const descVal = document.getElementById('dishDesc').value.trim();
+      const payload = {
+        category: document.getElementById('dishCategory').value,
+        promo: document.getElementById('dishPromo').value.trim(),
+        name: document.getElementById('dishName').value.trim(),
+        desc: descVal,
+        description: descVal,
+        price: parseFloat(document.getElementById('dishPrice').value),
+        img: finalImg,
+        image: finalImg,
+        active: existing ? existing.active !== false : true,
+        available: existing ? existing.available !== false : true
+      };
+      if (id) await updateDoc(doc(db, 'menu_items', id), payload);
+      else await addDoc(collection(db, 'menu_items'), payload);
+      showToast('Cardápio salvo no Firestore!');
+      window.closeDishModal();
+    };
+
+    window.toggleDish = async (id, active) => {
+      await updateDoc(doc(db, 'menu_items', id), { active, available: active });
+      showToast(active ? 'Item ativado no cardápio' : 'Item desativado e ocultado do cliente');
+    };
+
+    window.deleteDish = async id => {
+      if (confirm('Excluir item?')) {
+        await deleteDoc(doc(db, 'menu_items', id));
+        showToast('Item removido.');
+      }
+    };
+
+    window.confirmPixPayment = async id => {
+      await updateDoc(doc(db, 'orders', id), { paymentStatus: 'paid', status: 'Em preparo', paidAt: serverTimestamp() });
+      showToast('Pix confirmado! Pedido movido para Em preparo.');
+    };
+
+    window.changeOrderStatus = async (id, status) => {
+      const patch = { status };
+      if (status === 'Saiu para entrega') patch.outForDeliveryAt = serverTimestamp();
+      if (status === 'Entregue') patch.deliveredAt = serverTimestamp();
+      await updateDoc(doc(db, 'orders', id), patch);
+      showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues!' : `Status: ${status}`);
+    };
+
+    window.openDeleteOrderModal = orderId => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('delOrderId').value = o.id;
+      document.getElementById('delOrderCodeLabel').textContent = `(${o.orderCode || o.id})`;
+      document.getElementById('delOrderReason').value = 'Desistência do pedido';
+      document.getElementById('delOrderCustomReason').value = '';
+      document.getElementById('delCustomReasonWrap').style.display = 'none';
+      document.getElementById('delOrderPassword').value = '';
+      document.getElementById('deleteOrderModal').classList.add('open');
+    };
+
+    window.closeDeleteOrderModal = () => document.getElementById('deleteOrderModal').classList.remove('open');
+
+    window.toggleCustomDeleteReason = () => {
+      const isOther = document.getElementById('delOrderReason').value === 'Outro';
+      document.getElementById('delCustomReasonWrap').style.display = isOther ? 'flex' : 'none';
+    };
+
+    window.confirmDeleteOrder = async e => {
+      e.preventDefault();
+      const id = document.getElementById('delOrderId').value;
+      const reasonSelect = document.getElementById('delOrderReason').value;
+      const customReason = document.getElementById('delOrderCustomReason').value.trim();
+      const passwordInput = document.getElementById('delOrderPassword').value;
+      const expectedPassword = config.deletePassword || DEFAULT_DELETE_PASSWORD;
+
+      if (passwordInput !== expectedPassword) return showToast('Senha de exclusão incorreta!');
+
+      const deleteReason = reasonSelect === 'Outro' ? (customReason || 'Outro') : reasonSelect;
+      await updateDoc(doc(db, 'orders', id), {
+        status: 'Excluído',
+        deleteReason,
+        deletedAt: serverTimestamp(),
+        deletedBy: auth.currentUser?.email || 'admin'
+      });
+      showToast('Pedido movido para Pedidos Excluídos.');
+      window.closeDeleteOrderModal();
+    };
+
+    function formatOrderItems(o) {
+      if (Array.isArray(o.items)) return o.items.map(i => `${i.qty || 1}x ${i.name}`).join(', ');
+      return o.items || '-';
+    }
+
+    function getTrackLink(orderId) {
+      const base = (config.storeUrl || config.menuUrl || `${location.origin}/home-page/index.html`).replace(/\/+$/, '');
+      return `${base}?pedido=${orderId}`;
+    }
+
+    window.copyTrackLink = orderId => {
+      navigator.clipboard.writeText(getTrackLink(orderId));
+      showToast('Link de rastreio copiado!');
+    };
+
+    window.openAdmReceipt = orderId => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      currentReceiptOrderId = orderId;
+      const text = buildReceiptTextForOrder(o);
+      document.getElementById('admReceiptArea').textContent = text;
+      const cleanPhone = (config.phone || '').replace(/\D/g, '') || '5598985742880';
+      document.getElementById('admReceiptWaBtn').onclick = () => {
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
+      };
+      document.getElementById('receiptModal').classList.add('open');
+    };
+
+    window.closeReceiptModal = () => document.getElementById('receiptModal').classList.remove('open');
+
+    function normalizeSelectStatus(status) {
+      if (status === 'Em preparo' || status === 'Saiu para entrega' || status === 'Entregue') return status;
+      return 'Pendente';
+    }
+
+    function renderOrdersAndReports() {
+      const deletedOrders = orders.filter(o => o.status === 'Excluído');
+      const deliveredOrders = orders.filter(o => o.status === 'Entregue');
+      const filterVal = document.getElementById('orderStatusFilter')?.value || 'todos';
+      const activeOrders = orders
+        .filter(o => o.status !== 'Entregue' && o.status !== 'Excluído')
+        .filter(o => filterVal === 'todos' || normalizeSelectStatus(o.status) === filterVal);
+
+      document.getElementById('navOrderCount').textContent = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Excluído').length;
+      document.getElementById('navDeletedCount').textContent = deletedOrders.length;
+
+      document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => {
+        const pay = o.pay || o.paymentMethod || 'Pix';
+        const isPendingPix = pay === 'Pix' && o.paymentStatus !== 'paid';
+        const selectVal = normalizeSelectStatus(o.status);
+        const pillClass = selectVal === 'Entregue' ? 'pill-green'
+          : selectVal === 'Saiu para entrega' ? 'pill-blue'
+          : selectVal === 'Em preparo' ? 'pill-yellow' : 'pill-red';
+        const clientName = o.clientName || o.customerName || '';
+        const address = o.address || '';
+        const nb = o.neighborhood ? ` (${o.neighborhood})` : '';
+
+        return `
+          <tr>
+            <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${clientName} • ${address}${nb}</small></td>
+            <td>${formatOrderItems(o)}</td>
+            <td><strong>${fmt(o.total)}</strong></td>
+            <td>${pay}<br><small style="color:var(--muted);">${o.paymentStatus === 'paid' ? 'Pago' : isPendingPix ? 'Aguardando Pix' : '-'}</small></td>
+            <td><span class="pill ${pillClass}">${selectVal}</span></td>
+            <td>
+              <div class="action-stack">
+                ${isPendingPix ? `<button class="btn btn-green btn-sm" onclick="window.confirmPixPayment('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
+                <select onchange="window.changeOrderStatus('${o.id}', this.value)">
+                  <option value="Pendente" ${selectVal === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="Em preparo" ${selectVal === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+                  <option value="Saiu para entrega" ${selectVal === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
+                  <option value="Entregue" ${selectVal === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                </select>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-blue btn-sm" style="flex:1;" onclick="window.printOrderDirect('${o.id}')" title="Imprimir na térmica"><i class="fa-solid fa-print"></i></button>
+                  <button class="btn btn-light btn-sm" style="flex:1;" onclick="window.openAdmReceipt('${o.id}')" title="Ver recibo"><i class="fa-solid fa-receipt"></i></button>
+                  <button class="btn btn-red btn-sm" style="flex:1;" onclick="window.openDeleteOrderModal('${o.id}')" title="Excluir pedido"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum pedido em andamento.</td></tr>';
+
+      document.getElementById('deliveredTableBody').innerHTML = deliveredOrders.map(o => {
+        const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
+        return `<tr><td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || o.customerName || ''}</small></td><td>${formatOrderItems(o)}</td><td><strong>${fmt(o.total)}</strong></td><td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum pedido entregue ainda.</td></tr>';
+
+      document.getElementById('deletedTableBody').innerHTML = deletedOrders.map(o => {
+        const dt = toDate(o.deletedAt) || toDate(o.createdAt);
+        return `
+          <tr>
+            <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || o.customerName || ''}</small></td>
+            <td>${formatOrderItems(o)}</td>
+            <td><strong>${fmt(o.total)}</strong></td>
+            <td><span class="pill pill-red">${o.deleteReason || 'Não informado'}</span></td>
+            <td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Nenhum pedido excluído.</td></tr>';
+
+      const now = new Date();
+      const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startWeek = new Date(startDay); startWeek.setDate(startDay.getDate() - 6);
+      const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const sumDelivered = since => deliveredOrders.reduce((s, o) => {
+        const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
+        return dt && dt >= since ? s + Number(o.total || 0) : s;
+      }, 0);
+
+      const dailyRev = sumDelivered(startDay);
+      document.getElementById('repDaily').textContent = fmt(dailyRev);
+      document.getElementById('repWeekly').textContent = fmt(sumDelivered(startWeek));
+      document.getElementById('repMonthly').textContent = fmt(sumDelivered(startMonth));
+
+      document.getElementById('kpiOrdersToday').textContent = orders.filter(o => {
+        const dt = toDate(o.createdAt);
+        return dt && dt >= startDay && o.status !== 'Excluído';
+      }).length;
+      document.getElementById('kpiRevenueToday').textContent = fmt(dailyRev);
+      document.getElementById('kpiActiveClients').textContent = clients.filter(c => c.active !== false).length;
+
+      const avg = reviews.length
+        ? (reviews.reduce((s, r) => s + Number(r.stars || r.rating || 0), 0) / reviews.length).toFixed(1).replace('.', ',')
+        : '0,0';
+      document.getElementById('kpiAvgRating').textContent = avg;
+
+      window.renderDashboard(deliveredOrders);
+    }
+
+    window.renderDashboard = function (deliveredList = orders.filter(o => o.status === 'Entregue')) {
+      const period = document.getElementById('dashPeriod').value;
+      const now = new Date();
+      let labels = [], values = [];
+
+      if (period === 'diario') {
+        labels = ['Hoje'];
+        const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        values = [deliveredList.reduce((s, o) => {
+          const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+          return d && d >= startDay ? s + Number(o.total || 0) : s;
+        }, 0)];
+      } else if (period === 'semanal') {
+        for (let i = 6; i >= 0; i--) {
+          const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const next = new Date(day); next.setDate(day.getDate() + 1);
+          labels.push(day.toLocaleDateString('pt-BR', { weekday: 'short' }));
+          values.push(deliveredList.reduce((s, o) => {
+            const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+            return d && d >= day && d < next ? s + Number(o.total || 0) : s;
+          }, 0));
+        }
+      } else {
+        for (let i = 5; i >= 0; i--) {
+          const mStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const mEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+          labels.push(mStart.toLocaleDateString('pt-BR', { month: 'short' }));
+          values.push(deliveredList.reduce((s, o) => {
+            const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+            return d && d >= mStart && d < mEnd ? s + Number(o.total || 0) : s;
+          }, 0));
+        }
+      }
+
+      document.getElementById('dashChartTitle').textContent = `Vendas Entregues — ${period.charAt(0).toUpperCase() + period.slice(1)}`;
+      if (dashChart) dashChart.destroy();
+      dashChart = new Chart(document.getElementById('dashChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'R$', data: values, backgroundColor: '#d91424', borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } } }
+      });
+    };
+
+    window.saveAllConfigs = async () => {
+      const name = document.getElementById('cfgName').value.trim();
+      const phone = document.getElementById('cfgPhone').value.trim();
+      const address = document.getElementById('cfgAddress').value.trim();
+      if (!name || !phone || !address) return showToast('Preencha Nome, Telefone e Endereço antes de salvar.');
+
+      const typedDeletePass = document.getElementById('cfgDeletePassword').value.trim();
+      const pixVal = document.getElementById('cfgPix').value.trim() || '63280896355';
+      const storeUrlVal = document.getElementById('cfgStoreUrl').value.trim();
+      const printerWidth = document.getElementById('cfgPrinterWidth').value || '80';
+      const printerMode = document.getElementById('cfgPrinterMode').value || 'system';
+
+      await setDoc(doc(db, 'config', 'store'), {
+        name,
+        phone,
+        address,
+        fee: parseFloat(document.getElementById('cfgFee').value) || 0,
+        pix: pixVal,
+        pixKey: pixVal,
+        deletePassword: typedDeletePass || config.deletePassword || DEFAULT_DELETE_PASSWORD,
+        openTime: document.getElementById('cfgOpenTime').value,
+        closeTime: document.getElementById('cfgCloseTime').value,
+        storeUrl: storeUrlVal,
+        menuUrl: storeUrlVal,
+        printerWidth,
+        printerMode,
+        banners: bannersDraft,
+        neighborhoods: neighborhoodsDraft,
+        logo: config.logo || 'food.png',
+        avatar: config.avatar || config.logo || 'food.png'
+      }, { merge: true });
+      window.applyPrinterWidthClass();
+      showToast('Todas as configurações salvas no Firestore!');
+    };
+
+    window.handleLogoUpload = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressedLogo = await compressImageToDataUrl(file, 900, 0.78);
+        await setDoc(doc(db, 'config', 'store'), { logo: compressedLogo }, { merge: true });
+        showToast('Capa atualizada!');
+      } catch { showToast('Não foi possível atualizar a capa.'); }
+    };
+
+    window.handleAvatarUpload = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressedAvatar = await compressImageToDataUrl(file, 512, 0.8);
+        await setDoc(doc(db, 'config', 'store'), { avatar: compressedAvatar }, { merge: true });
+        showToast('Foto de perfil do restaurante atualizada!');
+      } catch { showToast('Não foi possível atualizar a foto de perfil.'); }
+    };
+
+    window.deleteReview = async id => {
+      if (!confirm('Excluir esta avaliação?')) return;
+      await deleteDoc(doc(db, 'reviews', id));
+      showToast('Avaliação removida.');
+    };
+
+    function startListeners() {
+      unsubs.forEach(u => u());
+      unsubs = [];
+      firstOrdersSnapshot = true;
+
+      unsubs.push(onSnapshot(doc(db, 'config', 'store'), snap => {
+        if (!snap.exists()) return;
+        config = { ...config, ...snap.data() };
+        const avatarSrc = config.avatar || config.logo || 'food.png';
+        document.getElementById('sidebarName').textContent = config.name;
+        document.getElementById('sidebarLogoImg').src = avatarSrc;
+        document.getElementById('cfgAvatarPreview').src = avatarSrc;
+        document.getElementById('cfgName').value = config.name || '';
+        document.getElementById('cfgPhone').value = config.phone || '';
+        document.getElementById('cfgAddress').value = config.address || '';
+        document.getElementById('cfgFee').value = config.fee ?? 0;
+        document.getElementById('cfgPix').value = config.pix || config.pixKey || '63280896355';
+        document.getElementById('cfgDeletePassword').value = config.deletePassword || '';
+        document.getElementById('cfgOpenTime').value = config.openTime || '';
+        document.getElementById('cfgCloseTime').value = config.closeTime || '';
+        document.getElementById('cfgStoreUrl').value = config.storeUrl || config.menuUrl || '';
+        document.getElementById('cfgPrinterWidth').value = String(config.printerWidth || '80');
+        document.getElementById('cfgPrinterMode').value = config.printerMode || 'system';
+        window.applyPrinterWidthClass();
+        bannersDraft = Array.isArray(config.banners) ? config.banners.map(b => ({ ...b })) : [];
+        neighborhoodsDraft = Array.isArray(config.neighborhoods) ? config.neighborhoods.map(n => ({ ...n })) : [];
+        renderBannersList();
+        renderNeighborhoodsList();
+        updateScheduleBadge();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, 'menu_items'), snap => {
+        catalog = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCatalog();
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
+        if (!firstOrdersSnapshot) {
+          snap.docChanges().forEach(c => {
+            if (c.type === 'added') notifyNewOrder({ id: c.doc.id, ...c.doc.data() });
+          });
+        }
+        firstOrdersSnapshot = false;
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOrdersAndReports();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, 'customers'), snap => {
+        clients = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false);
+        document.getElementById('clientsTableBody').innerHTML =
+          clients.map(c => `<tr><td><strong>${c.name || '-'}</strong></td><td>${c.phone || c.id}</td><td>${c.ordersCount || 1}</td><td><span class="pill pill-green">Ativo</span></td></tr>`).join('') ||
+          '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum cliente ativo.</td></tr>';
+        renderOrdersAndReports();
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, 'reviews'), orderBy('createdAt', 'desc')), snap => {
+        reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('reviewsTableBody').innerHTML =
+          reviews.map(r => {
+            const stars = Number(r.stars || r.rating || 5);
+            return `<tr><td>${r.orderCode || '-'}</td><td><strong>${r.clientName || r.name || 'Cliente'}</strong></td><td style="color:#eab308;">${'★'.repeat(stars)}</td><td>${r.comment || ''}</td><td><button class="btn btn-red btn-sm" onclick="window.deleteReview('${r.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+          }).join('') ||
+          '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sem avaliações ainda.</td></tr>';
+        renderOrdersAndReports();
+      }));
+    }
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('panelApp').style.display = 'block';
+        startListeners();
+      } else {
+        unsubs.forEach(u => u());
+        unsubs = [];
+        document.getElementById('panelApp').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+      }
+    });
+
+    setInterval(updateScheduleBadge, 60000);
+  </script>
+</body>
+</html>
